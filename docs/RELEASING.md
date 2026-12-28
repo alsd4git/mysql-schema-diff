@@ -20,13 +20,22 @@ command's help and tests equal, different and invalid inputs with synthetic
 SQL. Expected exit codes are 0, 1 and 2 respectively. The archive and its
 checksum remain in the output directory.
 
+## Check macOS compatibility
+
+Review the separate macOS workflow on the exact candidate before tagging.
+It runs on Intel by default. Select Apple Silicon in **Run workflow** for
+ARM coverage. After two attempts without an available runner, run the
+archive check above locally on Apple Silicon and record the commit, platform
+and result. Investigate actual test failures before releasing. The tag job
+does not wait for a hosted Mac.
+
 ## Publish only after approval
 
 1. Agree on the version and move the unreleased changes under a dated
    `## [X.Y.Z] - YYYY-MM-DD` heading in the changelog. Merge the reviewed
    preparation PR and verify CI on the exact commit.
 2. Push the approved annotated `vX.Y.Z` tag on that commit. The CI workflow
-   verifies the extracted archive on Linux, macOS and Windows Git Bash, checks
+   verifies the extracted archive on Linux and Windows Git Bash, checks
    the changelog and main ancestry, and publishes the tarball and checksum.
 3. Download both files from the GitHub release into a new directory. Check
    `sha256sum -c mysql-schema-diff.tar.gz.sha256` or
