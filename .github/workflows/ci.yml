@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -28,10 +29,13 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Check Bash syntax
-        run: bash -n SqlCompare.sh tests/test-sql-compare.sh
+        run: |
+          for file in SqlCompare.sh tests/test-sql-compare.sh scripts/check-archive.sh; do
+            bash -n "$file"
+          done
 
-      - name: Run smoke tests
-        run: bash tests/test-sql-compare.sh
+      - name: Test the extracted source archive
+        run: bash scripts/check-archive.sh "$(mktemp -d)"
 
   shellcheck:
     runs-on: ubuntu-latest
@@ -40,4 +44,34 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Run ShellCheck
-        run: shellcheck SqlCompare.sh tests/test-sql-compare.sh
+        run: shellcheck SqlCompare.sh tests/test-sql-compare.sh scripts/check-archive.sh
+
+  release:
+    if: github.repository == 'alsd4git/mysql-schema-diff' && github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [test, shellcheck]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the release tag
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
+          git merge-base --is-ancestor HEAD origin/main
+          awk -v version="[${GITHUB_REF_NAME#v}]" '
+            $1 == "##" && $2 == version && $3 == "-" && $4 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ { found = 1 }
+            END { exit !found }
+          ' CHANGELOG.md
+      - name: Prepare and verify the release files
+        run: |
+          mkdir dist
+          bash scripts/check-archive.sh dist
+      - name: Publish the verified archive and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            dist/mysql-schema-diff.tar.gz dist/mysql-schema-diff.tar.gz.sha256

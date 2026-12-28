@@ -90,12 +90,13 @@ under [Requirements](#requirements).
 ## Development
 
 ```bash
-shellcheck SqlCompare.sh tests/test-sql-compare.sh
-./tests/test-sql-compare.sh
+shellcheck SqlCompare.sh tests/test-sql-compare.sh scripts/check-archive.sh
+bash tests/test-sql-compare.sh
 ```
 
 GitHub Actions runs the regression tests on Linux, macOS and Windows Git Bash,
-including Windows drive-letter input paths.
+including Windows drive-letter input paths. See the [release checklist](docs/RELEASING.md)
+for testing the source archive and the [changelog](CHANGELOG.md) for pending changes.
 
 ## License
 
