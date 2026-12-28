@@ -1,6 +1,7 @@
 # MySQL Schema Diff
 
 [![CI](https://github.com/alsd4git/mysql-schema-diff/actions/workflows/ci.yml/badge.svg)](https://github.com/alsd4git/mysql-schema-diff/actions/workflows/ci.yml)
+[![macOS compatibility](https://github.com/alsd4git/mysql-schema-diff/actions/workflows/macos.yml/badge.svg)](https://github.com/alsd4git/mysql-schema-diff/actions/workflows/macos.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 Normalize and compare two MySQL `CREATE TABLE` dumps from the command line.
@@ -113,8 +114,9 @@ shellcheck SqlCompare.sh tests/test-sql-compare.sh scripts/check-archive.sh
 bash tests/test-sql-compare.sh
 ```
 
-GitHub Actions runs the regression tests on Linux, macOS and Windows Git Bash,
-including Windows drive-letter input paths. See the [release checklist](docs/RELEASING.md)
+CI checks Linux and Windows Git Bash, including Windows drive-letter paths.
+The separate macOS workflow tests Intel automatically and offers Apple Silicon
+through **Run workflow**. See the [release checklist](docs/RELEASING.md)
 for testing the source archive and the [changelog](CHANGELOG.md) for version history.
 
 ## License

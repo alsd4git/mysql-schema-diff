@@ -1,0 +1,36 @@
+name: macOS compatibility
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      apple_silicon:
+        description: Use an Apple Silicon runner instead of Intel
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.event_name }}-${{ github.ref }}-${{ inputs.apple_silicon || false }}
+  cancel-in-progress: true
+
+jobs:
+  compatibility:
+    runs-on: ${{ inputs.apple_silicon && 'macos-latest' || 'macos-26-intel' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check Bash syntax and test the extracted archive
+        shell: bash
+        run: |
+          for file in SqlCompare.sh tests/test-sql-compare.sh scripts/check-archive.sh; do
+            bash -n "$file"
+          done
+          bash scripts/check-archive.sh "$(mktemp -d)"
