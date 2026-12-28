@@ -20,11 +20,30 @@ or modify the input files.
 The script works in a regular Linux or macOS Bash environment and in Git Bash
 on Windows.
 
-## Usage
+## Installation
+
+Download [the v0.1.0 archive](https://github.com/alsd4git/mysql-schema-diff/releases/download/v0.1.0/mysql-schema-diff.tar.gz)
+and [its SHA-256 checksum](https://github.com/alsd4git/mysql-schema-diff/releases/download/v0.1.0/mysql-schema-diff.tar.gz.sha256)
+into an empty directory. From that directory, verify the download before
+extracting it. On macOS, use `shasum -a 256` in place of `sha256sum`.
+
+```bash
+sha256sum -c mysql-schema-diff.tar.gz.sha256 &&
+  tar -xzf mysql-schema-diff.tar.gz &&
+  cd mysql-schema-diff &&
+  ./SqlCompare.sh --help
+```
+
+For development, clone the repository instead.
 
 ```bash
 git clone https://github.com/alsd4git/mysql-schema-diff.git
 cd mysql-schema-diff
+```
+
+## Usage
+
+```bash
 ./SqlCompare.sh old-schema.sql new-schema.sql MODE
 ```
 
@@ -96,7 +115,7 @@ bash tests/test-sql-compare.sh
 
 GitHub Actions runs the regression tests on Linux, macOS and Windows Git Bash,
 including Windows drive-letter input paths. See the [release checklist](docs/RELEASING.md)
-for testing the source archive and the [changelog](CHANGELOG.md) for pending changes.
+for testing the source archive and the [changelog](CHANGELOG.md) for version history.
 
 ## License
 

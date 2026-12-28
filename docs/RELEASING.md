@@ -1,7 +1,7 @@
 # Preparing a GitHub release
 
-Keep the executable name `SqlCompare.sh`. The current installation path is the
-[source checkout](../README.md#usage). No Homebrew tap is required.
+Keep the executable name `SqlCompare.sh`. The [installation guide](../README.md#installation) covers
+the verified release archive and the development checkout. No Homebrew tap is required.
 
 ## Verify the candidate
 
